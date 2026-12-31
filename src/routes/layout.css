@@ -1,2 +1,135 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/libre-franklin';
 @plugin '@tailwindcss/forms';
+
+@theme {
+	--font-sans: 'Libre Franklin Variable', 'Helvetica Neue', Arial, sans-serif;
+	--color-ink: #16243a;
+	--color-night: #09121e;
+	--color-paper: #eef0f4;
+	--color-muted: #515e70;
+	--color-brand: #c8102e;
+	--color-hover: #aa0b26;
+	--color-signal: #ff4051;
+	--color-line: #c7ccd1;
+	--color-agendada: #194e9c;
+	--color-aprobada: #176b42;
+	--color-pendiente: #865600;
+	--color-tecnico: #f9ccd5;
+	--color-tienda: #fff0ac;
+	--spacing-edge: clamp(1.25rem, 5.4vw, 7rem);
+}
+
+@layer base {
+	html {
+		color-scheme: light;
+		scroll-behavior: smooth;
+		scroll-padding-top: 4.5rem;
+		background: var(--color-night);
+	}
+	body {
+		color: white;
+		-webkit-font-smoothing: antialiased;
+	}
+	button,
+	summary {
+		cursor: pointer;
+	}
+	button:disabled {
+		cursor: wait;
+	}
+	:focus-visible {
+		outline: 3px solid white;
+		outline-offset: 3px;
+		box-shadow: 0 0 0 7px var(--color-ink);
+	}
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+	p {
+		text-wrap: pretty;
+	}
+	::selection {
+		background: var(--color-brand);
+		color: white;
+	}
+}
+
+@layer components {
+	.eyebrow {
+		@apply flex items-center gap-3 text-[0.69rem] font-semibold tracking-[0.15em] uppercase sm:text-xs;
+	}
+	.eyebrow::before {
+		content: '';
+		@apply h-0.5 w-8 bg-signal;
+	}
+	.display {
+		font-size: clamp(2.15rem, 4.65vw, 6.25rem);
+		line-height: 1.03;
+		font-weight: 650;
+		letter-spacing: -0.055em;
+	}
+	.lead {
+		@apply text-base leading-relaxed text-white/85 sm:text-lg xl:text-xl;
+	}
+	.cta {
+		@apply inline-flex min-h-13 items-center justify-center gap-5 rounded-lg bg-brand px-6 py-3.5 text-[0.95rem] font-semibold text-white transition-colors hover:bg-hover disabled:opacity-70 sm:min-h-14 sm:px-7 sm:text-base;
+	}
+	.folio {
+		@apply shrink-0 font-mono leading-none font-bold tracking-[0.1em] whitespace-nowrap text-brand tabular-nums;
+	}
+	.rotulo {
+		@apply text-[0.66rem] leading-snug font-bold tracking-[0.11em] uppercase;
+	}
+	.sello {
+		@apply inline-block rotate-[-2deg] rounded-[2px] border-[1.5px] border-current px-1.5 py-0.5 text-center text-[0.65rem] leading-tight font-extrabold tracking-[0.065em] uppercase;
+	}
+	@keyframes sellar {
+		from {
+			opacity: 0;
+			transform: scale(1.5) rotate(-8deg);
+		}
+		70% {
+			transform: scale(0.94);
+		}
+	}
+	.cta svg,
+	.inline-link svg {
+		@apply size-5 shrink-0 transition-transform duration-300;
+	}
+	.cta:hover svg,
+	.inline-link:hover svg {
+		transform: translate(2px, -2px);
+	}
+	.inline-link {
+		@apply inline-flex min-h-11 items-center gap-3 font-semibold underline-offset-5 hover:underline;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto !important;
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+@layer components {
+	#propuesta label {
+		@apply block text-base leading-normal font-semibold;
+	}
+	#propuesta input:not([type='checkbox'], [type='hidden']),
+	#propuesta textarea {
+		@apply mt-2 block w-full rounded-xl border border-muted/65 bg-white px-4 py-3.5 text-base leading-relaxed font-normal text-ink placeholder:text-muted focus:border-ink focus:ring-ink;
+	}
+	#propuesta textarea {
+		resize: vertical;
+	}
+	#propuesta [aria-invalid='true'] {
+		border-color: var(--color-brand);
+	}
+}
