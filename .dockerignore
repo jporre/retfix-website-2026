@@ -1,0 +1,17 @@
+.git
+node_modules
+.svelte-kit
+build
+test-results
+generated_images
+.auth
+.claude
+.vscode
+
+.env
+.env.*
+*.db
+
+*.md
+Dockerfile
+.dockerignore

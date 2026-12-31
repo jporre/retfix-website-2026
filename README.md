@@ -69,3 +69,21 @@ Para actualizar: `ncu -u && pnpm install`, y después `./ci.sh completo`.
 ## Verificación
 
 `./ci.sh` revisa el cambio contra `origin/main`: tipos, formato, lint y los tests afectados por los archivos cambiados. `./ci.sh completo` corre todo: `pnpm audit`, tipos, lint, tests unitarios y e2e sobre el build. Se usa antes de un despliegue o de una actualización de dependencias.
+
+## Despliegue
+
+Coolify construye el `Dockerfile` de la raíz en cada push a `main` y publica el contenedor en el puerto 3000. La imagen no contiene ningún `.env` ni ningún secreto.
+
+- La etapa `build` compila con valores de relleno en `DATABASE_URL`, `ORIGIN` y `BETTER_AUTH_SECRET`: el build exige que existan, pero la aplicación lee los valores reales del entorno al arrancar.
+- La etapa `deps` instala solo las `dependencies` de `package.json`. adapter-node las deja fuera del bundle, así que deben existir en `node_modules` al ejecutar. Las `devDependencies` no llegan a la imagen.
+- `scripts/arrancar.sh` es el comando de la imagen. Con `INFISICAL_UNIVERSAL_AUTH_CLIENT_ID` definida, pide los secretos a Infisical (`secretos.bnex.cl`) y arranca la aplicación con ellos; un valor de Infisical gana sobre la misma variable del contenedor. Sin esa variable, arranca con las variables del contenedor. Si el login en Infisical falla, termina con error: sin ese corte el CLI abre un login interactivo y el contenedor queda colgado.
+- `DATABASE_URL` apunta por defecto a `/app/datos/retfix.db`, una carpeta donde el usuario `node` puede escribir. No es un volumen: el sitio todavía no guarda datos. Cuando los guarde, esa carpeta se monta como volumen persistente.
+- El contenedor recibe `ORIGIN` y `BETTER_AUTH_SECRET`. `RETFIX_MODO`, `OPENAI_API_KEY` y `HUBSPOT_ACCESS_TOKEN` son opcionales: sin ellas el sitio corre en modo demo.
+- Detrás del túnel de Cloudflare se define `ADDRESS_HEADER=cf-connecting-ip`, para que el límite de solicitudes por minuto cuente por visitante y no por la IP del proxy.
+
+Para probar la imagen en local:
+
+```sh
+docker buildx build --platform linux/amd64 -t retfix-website:prueba --load .
+docker run --rm -p 3000:3000 -e ORIGIN=http://localhost:3000 -e BETTER_AUTH_SECRET="$(openssl rand -hex 32)" retfix-website:prueba
+```
