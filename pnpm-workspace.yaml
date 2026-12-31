@@ -2,3 +2,10 @@ allowBuilds:
   sharp: true
   esbuild: true
 engineStrict: true
+minimumReleaseAge: 10080
+minimumReleaseAgeExclude:
+  - minimatch@11.0.25
+  - '@isaacs/nonrecursive-glob-match@1.1.13'
+minimumReleaseAgeExcludePrune: true
+overrides:
+  '@esbuild-kit/core-utils>esbuild': ^0.25.4
